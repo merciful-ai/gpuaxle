@@ -1,0 +1,12 @@
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.gguf
+*.log
+.DS_Store
+test-results/
+playwright-report/
+.local/
+core
+release/

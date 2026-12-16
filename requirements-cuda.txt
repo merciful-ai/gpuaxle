@@ -1,0 +1,4 @@
+# Experimental NVIDIA GPU spreadsheet executor; install on Windows/Linux.
+# CUDA 12.x toolkit + a compatible NVIDIA driver must already be installed.
+-r requirements-desktop.txt
+cupy-cuda12x==13.6.0
