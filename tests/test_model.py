@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import weakref
 from pathlib import Path
 import numpy as np
 from gguf import GGUFWriter, GGMLQuantizationType
@@ -10,6 +11,7 @@ from gpuaxle.model import ModelFile
 class TensorTiles(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name)/'fixture.gguf'
         self.values = np.random.default_rng(42).normal(0, .1, (80, 256)).astype(np.float32)
         writer = GGUFWriter(str(self.path), 'llama')
@@ -21,9 +23,14 @@ class TensorTiles(unittest.TestCase):
         writer.add_tensor('cube', self.values[:6].reshape(2, 3, 256))
         writer.write_header_to_file(); writer.write_kv_data_to_file(); writer.write_tensors_to_file(); writer.close()
         self.model = ModelFile(self.path)
+        # Cleanups run in reverse order: release the mmap before deleting its file.
+        self.addCleanup(setattr, self, 'model', None)
 
-    def tearDown(self):
-        self.directory.cleanup()
+    def test_cleanup_releases_mapping_before_deleting_file(self):
+        mapping = weakref.ref(self.model.reader.data)
+        self.assertTrue(self.doCleanups())
+        self.assertIsNone(mapping())
+        self.assertFalse(self.path.exists())
 
     def test_unaligned_quant_blocks_and_last_row(self):
         tile = self.model.tile('q4', 77, 29, 8, 35)

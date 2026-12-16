@@ -2,6 +2,8 @@
 
 A desktop spreadsheet for browsing GGUF weights and computing next-token predictions with executable tensor formulas.
 
+[Background: A Calculator for Words](https://merciful.ai/blog/gpuaxle/)
+
 ![Prompt sheet with token rows and a calculated next token](docs/prompt.png)
 
 ## Run from source
